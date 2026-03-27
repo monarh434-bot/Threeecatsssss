@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Cat Hockey ELO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar glass">
+      <div>
+        <div class="brand">Cat Hockey ELO</div>
+        <div class="subbrand">vertical mobile arena</div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill"><span>🏆</span><strong id="playerElo">1000</strong></div>
+        <div class="pill"><span>🪙</span><strong id="playerCoins">0</strong></div>
+      </div>
+    </header>
+
+    <main class="screen-stack">
+      <section class="screen active" data-screen="home">
+        <div class="hero glass">
+          <div class="hero-copy">
+            <div class="hero-badge">online 1v1 • supabase realtime • ranked</div>
+            <h1>Мультяшный хоккей с ELO и быстрыми матчами</h1>
+            <p>Оригинальная игра в добром стиле с котиками, вертикальным интерфейсом и меню как у приложения.</p>
+          </div>
+          <div class="hero-cat-card">
+            <div class="cat-avatar selected-skin-preview" id="selectedSkinPreview">😺</div>
+            <div>
+              <div class="skin-name" id="selectedSkinName">Blaze</div>
+              <div class="skin-role">быстрый нападающий</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-grid">
+          <button class="menu-card orange" data-nav="play">
+            <span class="icon">🎮</span>
+            <strong>Играть</strong>
+            <small>ранг, онлайн, тренировка</small>
+          </button>
+          <button class="menu-card blue" data-nav="locker">
+            <span class="icon">🎨</span>
+            <strong>Скины</strong>
+            <small>персонажи и следы шайбы</small>
+          </button>
+          <button class="menu-card green" data-nav="leaderboard">
+            <span class="icon">📈</span>
+            <strong>Рейтинг</strong>
+            <small>топ игроков и твой прогресс</small>
+          </button>
+          <button class="menu-card pink" data-nav="settings">
+            <span class="icon">⚙️</span>
+            <strong>Настройки</strong>
+            <small>звук, имя, онлайн</small>
+          </button>
+        </div>
+
+        <div class="glass mini-panels">
+          <div class="mini-panel">
+            <div class="mini-label">Последний результат</div>
+            <strong id="lastResultLabel">ещё нет матчей</strong>
+          </div>
+          <div class="mini-panel">
+            <div class="mini-label">Поиск матча</div>
+            <strong id="queueStatusLabel">не запущен</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="play">
+        <div class="screen-header">
+          <button class="back-btn" data-nav="home">←</button>
+          <div>
+            <h2>Играть</h2>
+            <p>Выбери режим</p>
+          </div>
+        </div>
+
+        <div class="mode-list">
+          <button class="mode-card ranked" id="startMatchmakingBtn">
+            <div>
+              <strong>1 на 1 онлайн</strong>
+              <small>авто-матчмейкинг по ELO</small>
+            </div>
+            <span>⚡</span>
+          </button>
+
+          <button class="mode-card" id="cancelMatchmakingBtn">
+            <div>
+              <strong>Отменить поиск</strong>
+              <small>выйти из очереди</small>
+            </div>
+            <span>✋</span>
+          </button>
+
+          <button class="mode-card" id="startBotMatchBtn">
+            <div>
+              <strong>Быстрый матч против ИИ</strong>
+              <small>разминка перед рейтингом</small>
+            </div>
+            <span>🤖</span>
+          </button>
+
+          <button class="mode-card" id="startTrainingBtn">
+            <div>
+              <strong>Тренировка скорости</strong>
+              <small>ускоренная шайба и физика</small>
+            </div>
+            <span>🏒</span>
+          </button>
+        </div>
+
+        <div class="glass queue-box">
+          <div class="queue-row"><span>Статус:</span><strong id="matchmakingStatus">не в очереди</strong></div>
+          <div class="queue-row"><span>Диапазон поиска:</span><strong id="searchWindowLabel">±50</strong></div>
+          <div class="queue-row"><span>Онлайн ID:</span><strong id="profileIdLabel">—</strong></div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="locker">
+        <div class="screen-header">
+          <button class="back-btn" data-nav="home">←</button>
+          <div>
+            <h2>Скины и персонажи</h2>
+            <p>Оригинальные котики в мультяшном стиле</p>
+          </div>
+        </div>
+        <div id="skinsGrid" class="skins-grid"></div>
+      </section>
+
+      <section class="screen" data-screen="leaderboard">
+        <div class="screen-header">
+          <button class="back-btn" data-nav="home">←</button>
+          <div>
+            <h2>Лидерборд</h2>
+            <p>Лучшие игроки по рейтингу</p>
+          </div>
+        </div>
+        <div class="glass ranked-summary">
+          <div>
+            <span class="mini-label">Твой ELO</span>
+            <strong id="leaderboardPlayerElo">1000</strong>
+          </div>
+          <div>
+            <span class="mini-label">Твои победы</span>
+            <strong id="leaderboardWins">0</strong>
+          </div>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list glass"></div>
+      </section>
+
+      <section class="screen" data-screen="settings">
+        <div class="screen-header">
+          <button class="back-btn" data-nav="home">←</button>
+          <div>
+            <h2>Настройки</h2>
+            <p>Профиль, звук и подключение</p>
+          </div>
+        </div>
+
+        <div class="glass settings-card">
+          <label class="input-group">
+            <span>Имя игрока</span>
+            <input id="playerNameInput" type="text" maxlength="18" placeholder="Например, HatTrick" />
+          </label>
+
+          <div class="toggles">
+            <label class="toggle-row">
+              <span>Звук</span>
+              <input type="checkbox" id="soundEnabledToggle" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Вибрация</span>
+              <input type="checkbox" id="vibrationToggle" checked />
+            </label>
+          </div>
+
+          <button id="saveProfileBtn" class="primary-btn">Сохранить профиль</button>
+          <p class="settings-hint">Supabase ключи уже встроены. После запуска SQL схемы онлайн и рейтинг заработают сразу.</p>
+        </div>
+      </section>
+
+      <section class="screen game-screen" data-screen="game">
+        <div class="screen-header compact">
+          <button class="back-btn" id="exitGameBtn">←</button>
+          <div>
+            <h2 id="gameModeTitle">Матч</h2>
+            <p id="gameSubtitle">до 5 голов</p>
+          </div>
+        </div>
+
+        <div class="glass match-bar">
+          <div class="player-panel">
+            <div class="cat-avatar small" id="leftAvatar">😺</div>
+            <div>
+              <strong id="leftName">Ты</strong>
+              <small id="leftElo">ELO 1000</small>
+            </div>
+          </div>
+          <div class="score-box"><span id="leftScore">0</span><b>:</b><span id="rightScore">0</span></div>
+          <div class="player-panel enemy">
+            <div>
+              <strong id="rightName">Соперник</strong>
+              <small id="rightElo">ELO 1000</small>
+            </div>
+            <div class="cat-avatar small" id="rightAvatar">🐯</div>
+          </div>
+        </div>
+
+        <div class="rink-wrap glass">
+          <canvas id="gameCanvas" width="420" height="720"></canvas>
+          <div class="overlay-message hidden" id="overlayMessage"></div>
+        </div>
+
+        <div class="controls-hint glass">
+          <div>Двигай пальцем по своей половине. Шайба стала быстрее и лучше разгоняется от удара.</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav glass">
+      <button class="nav-btn active" data-nav="home">🏠<span>Домой</span></button>
+      <button class="nav-btn" data-nav="play">🎮<span>Играть</span></button>
+      <button class="nav-btn" data-nav="locker">🎨<span>Скины</span></button>
+      <button class="nav-btn" data-nav="leaderboard">🏆<span>Топ</span></button>
+    </nav>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
